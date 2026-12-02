@@ -121,6 +121,13 @@ Code: `planner/src/sync.js` (and `planner/src/qrcode.js`, MIT, Kazuhiko Arase), 
 
 `scripts/history_summary.py` turns it into `planner/src/history.js` (`window.TUMHIST`, built into the planner by `scripts/build.py`). Per course type and season it compares the newest semester with the earlier ones: weekly slots (weekday and start) and block dates by their position before, during or after the lecture period. Tags: `stabil k/n`, `meist k/n`, `wechselt`, `neu`. The same data decides where a module can go: on the Plan board every card shows `1 2 3 4` (green: offered in that semester's season according to real course dates of the last years, not only the Turnus; yellow dashed: only the Turnus or only old dates; struck through: not offered), the card menu says the same for each "Verschieben nach", and while dragging the columns turn green, yellow or grey with the reason (`PL.offer(code)`). The tags show in the module panel (per course type, plus where the module was offered), on last-year events in the week view (`3/3`, `2/3`, `≠`), in the event sheet and on uncertain clashes in Übersicht. Tests: `python tests/test_history.py`. A full rescrape: Actions → "History scrape (one-off)" → Run workflow.
 
+
+## Seat watch (place-limited modules)
+
+A separate workflow in the private repo `tum-modulplaner-data` (`.github/workflows/seats.yml`, `watch/seat_watch.py`) checks every 20 minutes from 06:00 to 22:59 (Munich winter time; GitHub may start runs late) the place-limited modules of the synced plan whose seat is not secured. For each it reads the planned term, the current term and the next term from TUMonline (read-only GETs, no login): groups (places, confirmed) and registration procedures (window, status). It opens or comments a GitHub issue (label `seat-watch`) when a term gets courses, when a registration starts within 24 h or is open, and when seats are free after the allocation while a registration is open. GitHub notifies the owner (web, e-mail, GitHub Mobile). Optional push to the phone: set the repository secret `NTFY_TOPIC` in the data repo and subscribe to that topic in the ntfy app. The state is kept as `seats.json` on the branch `seats`; with device sync on, the module panel shows it under "Platz & Anmeldung" ("Live geprüft …"). Cost: about 1,500 of the 2,000 free Actions minutes per month of a private repo.
+
+The nightly data update (all modules) is scheduled for 04:17 Munich time; GitHub starts it late, it usually finishes between 05:30 and 07:00. The module panel shows the date of the data.
+
 ## 9. What this repository never does
 
 - No login, no stored passwords or tokens for TUMonline.

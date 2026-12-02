@@ -53,3 +53,4 @@ body[data-ui="new"] { margin-right: 0 !important; overflow: hidden; }
 #ui .ui-seat-free, #ui .ui-seat-got, .ui-sheet-root .ui-seat-free, .ui-sheet-root .ui-seat-got { color: var(--ok); background: #e8f5ee; border-color: var(--ok); }
 #ui .ui-seat-old, .ui-sheet-root .ui-seat-old { color: var(--muted); }
 #ui .ui-seat-unknown, .ui-sheet-root .ui-seat-unknown { color: var(--muted); }
+#ui .ui-tag-ok, .ui-sheet-root .ui-tag-ok { color: var(--ok); border-color: var(--ok); }

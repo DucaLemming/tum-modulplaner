@@ -68,12 +68,25 @@ function uiEventsBlock(m) {
   return h('div', { class: 'ui-events' }, histLine, m.vj ? h('p', { class: 'ui-meta' }, h('span', { class: 'ui-tag', text: 'Vorjahr' }), ' ' + m.termLabel + ' noch nicht veröffentlicht, Zeiten aus dem Vorjahr.') : null,
     blocks.length ? blocks : h('p', { class: 'ui-meta', text: 'Keine Termine bekannt.' }));
 }
+/* live seats from the seat watcher (only with device sync, checked every 20 min) */
+function uiLiveSeats(S) {
+  if (!S) return null;
+  const t = S.checked ? uiFmt.date(S.checked.slice(0, 10)) + ' ' + S.checked.slice(11, 16) : '';
+  return h('div', { class: 'ui-live' }, h('p', { class: 'ui-meta' }, h('b', { text: 'Live geprüft ' + t }), ' (Platz-Wächter, alle 20 min)'),
+    S.terms.map(v => h('div', { class: 'ui-live-t' },
+      h('p', null, h('b', { text: v.label + (v.planned ? ' (geplant)' : '') + ': ' }),
+        !v.published ? 'noch keine Kurse in TUMonline' : v.open ? h('span', { class: 'ui-tag ui-tag-ok', text: 'Anmeldung offen bis ' + uiFmt.date(v.openUntil.slice(0, 10)) + ' ' + v.openUntil.slice(11, 16) })
+          : v.soon ? h('span', { class: 'ui-tag ui-tag-warn', text: 'Anmeldung ab ' + uiFmt.date(v.soon.slice(0, 10)) + ' ' + v.soon.slice(11, 16) }) : 'Anmeldung nicht offen',
+        v.published && v.tot ? ' · ' + v.conf + '/' + v.tot + ' belegt' + (v.free ? ', ' + v.free + ' frei' : '') : null),
+      v.groups.length ? h('p', { class: 'ui-meta ui-wrap', text: v.groups.slice(0, 8).map(g => g[0] + ' ' + g[1] + ': ' + g[3] + '/' + g[2] + (g[3] >= g[2] ? ' voll' : '')).join(' · ') }) : null)));
+}
 function uiLimBlock(m) {
   const L = m.lim;
   return h('div', { class: 'ui-lim' },
     h('p', null, uiSeatTag(L.seat), ' ', h('b', { text: L.short })), h('p', { class: 'ui-meta', text: L.reg }),
     L.groups ? h('p', { class: 'ui-meta ui-wrap', text: L.groups }) : null,
-    L.at ? h('p', { class: 'ui-meta', text: 'Stand ' + uiFmt.dateY(L.at) }) : null,
+    L.at ? h('p', { class: 'ui-meta', text: 'Stand ' + uiFmt.dateY(L.at) + ' (nächtliche Aktualisierung)' }) : null,
+    uiLiveSeats(m.seats),
     h('button', { class: 'ui-linkbtn', type: 'button', onclick: e => { const p = e.currentTarget.closest('.ui-panel-body'); if (p) p.scrollTop = 0; } }, 'Status ändern ↑'));
 }
 function uiExamForm(c, x) {
@@ -151,6 +164,7 @@ uiScreens.modul = {
           m.lang ? h('span', { class: 'ui-tag', text: m.lang }) : null, m.camp ? h('span', { class: 'ui-tag', text: m.camp }) : null,
           m.neu ? h('span', { class: 'ui-tag', text: 'neu' }) : null, m.eth ? h('span', { class: 'ui-tag', text: 'Ethik' }) : null,
           m.link ? h('a', { class: 'ui-linkbtn', href: m.link, target: '_blank', rel: 'noopener' }, 'TUMonline ↗') : null),
+        m.dataAt ? h('p', { class: 'ui-meta', text: 'Daten aus TUMonline, Stand ' + uiFmt.dateY(m.dataAt) + ' (wird jede Nacht aktualisiert)' }) : null,
         m.dep ? h('p', { class: 'ui-banner', text: 'Angebot: ' + m.dep }) : null),
       uiModulPlanBlock(m),
       uiSec(code, 'termine', 'Termine (' + m.events.length + ')', S.inPlan, uiEventsBlock(m)),

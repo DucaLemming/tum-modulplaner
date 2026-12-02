@@ -296,6 +296,8 @@
     setInterval(()=>{if(!document.hidden&&ready&&status!=='choose')sync('timer');},60000);
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('syDlg')&&status!=='choose')closeDlg();});
   }
-  window.TUMSYNC={link:()=>cfg&&cfg.repo&&cfg.token&&/^https?:$/.test(location.protocol)?connectLink():null,web:()=>/^https?:$/.test(location.protocol),qr:qrSvg,sync,ready:()=>ready,status:()=>status,snapshot,isSynced,meta:()=>meta,cfg:()=>cfg&&Object.assign({},cfg,{token:cfg.token?'***':''})};
+  /* read another file of the data repo with the same token (seat watcher state on branch seats); null if not connected or missing */
+  async function readFile(path,ref){if(!on())return null;try{const r=await gh('GET','/repos/'+cfg.repo+'/contents/'+encPath(path)+'?ref='+encodeURIComponent(ref)+'&t='+Date.now());if(!r.ok)return null;return JSON.parse(b64d(r.j.content));}catch(e){return null;}}
+  window.TUMSYNC={readFile,link:()=>cfg&&cfg.repo&&cfg.token&&/^https?:$/.test(location.protocol)?connectLink():null,web:()=>/^https?:$/.test(location.protocol),qr:qrSvg,sync,ready:()=>ready,status:()=>status,snapshot,isSynced,meta:()=>meta,cfg:()=>cfg&&Object.assign({},cfg,{token:cfg.token?'***':''})};
   try{init();}catch(e){console.error('Sync',e);}
 })();

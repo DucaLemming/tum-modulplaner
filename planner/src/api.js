@@ -192,6 +192,21 @@
       return { s, level, why, cur: sem[c] === s };
     });
   }
+  /* Seat watcher (private data repo, branch seats, every 20 min): read with the sync token, refreshed every 10 min */
+  let SEATS = null;
+  async function loadSeats() {
+    if (!window.TUMSYNC || !TUMSYNC.readFile) return;
+    const j = await TUMSYNC.readFile('seats.json', 'seats');
+    if (j && (!SEATS || j.checked !== SEATS.checked)) { SEATS = j; notify(); }
+  }
+  setTimeout(loadSeats, 1500); setInterval(() => { if (!document.hidden) loadSeats(); }, 600000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadSeats(); });
+  function seatsOf(c) {
+    if (!SEATS || !SEATS.mods) return null;
+    const L = Object.values(SEATS.mods).filter(v => v.code === c && (v.published || v.planned)).sort((a, b) => (b.planned - a.planned) || a.term.localeCompare(b.term));
+    return L.length ? { checked: SEATS.checked, terms: L.map(v => ({ term: v.term, label: termShort(v.term), planned: !!v.planned, published: !!v.published, groups: v.groups, procs: v.procs,
+      open: !!v.open, openUntil: v.openUntil || '', soon: v.soon || '', free: v.free || 0, conf: v.conf || 0, tot: v.tot || 0 })) } : null;
+  }
   function evRow(c, e, term) {
     const st = evStatus(c, e), wd = e.d ? wdOf(e.d) : 0;
     let room = '', camp = '';
@@ -222,7 +237,7 @@
       state: { inPlan, bracket: marked[c] || primaryBracket(c), brackets: m.brackets || [], sem: sem[c] || 0,
         status: done[c] ? 'done' : opt[c] ? 'optional' : 'count', seat: isLimMod(c) && inPlan ? (limGot(c) ? 'got' : 'open') : null,
         easy: !!frei[c], cat, result: inPlan ? RESULT(c, cat) : 'Nicht im Plan.', nogo: isNogo(c), nogoReason: nogo[c] || '' },
-      term, termLabel: termLabel(term), src: LV.src || null, hist: histOf(c), vj: events.some(e => e.vj) || (!!LV.src && LV.src !== term), events, groups: G,
+      term, termLabel: termLabel(term), src: LV.src || null, hist: histOf(c), seats: seatsOf(c), dataAt: (DATA.terms || {}).at || '', vj: events.some(e => e.vj) || (!!LV.src && LV.src !== term), events, groups: G,
       variant: typeof optV0 === 'function' ? optV0(c) : null, variants, lim, exams,
       alt: g ? { codes: [g.cnt, ...g.codes.filter(x => x !== g.cnt)].filter(Boolean), rank: [g.cnt, ...g.codes.filter(x => x !== g.cnt)].indexOf(c), cnt: g.cnt, group: eoList.indexOf(g) } : null,
       fallbacks: typeof optsOf === 'function' ? optsOf(c).slice(1).map(o => o.s) : [], before, after, dep: m.dep ? (typeof depTxt === 'function' ? depTxt(c) : 'eingestellt?') : '', link: m.link || '',

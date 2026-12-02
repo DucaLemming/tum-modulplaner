@@ -89,3 +89,5 @@
 #ui .ui-warnbox { background: #fff7e6; color: #5c3d0a; border: 1px solid #f0d9a8; border-radius: var(--r); padding: var(--s2) var(--s3); font-size: var(--fs-meta); }
 #ui .ui-devlink-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 36px; display: flex; align-items: center; }
 #ui .ui-devlink > .ui-btn, .ui-sheet-root .ui-devlink > .ui-btn { align-self: flex-start; }
+#ui .ui-live, .ui-sheet-root .ui-live { margin: var(--s2) 0; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+#ui .ui-live-t p, .ui-sheet-root .ui-live-t p { margin: 2px 0; }

@@ -3561,6 +3561,7 @@ body[data-ui="new"] { margin-right: 0 !important; overflow: hidden; }
 #ui .ui-seat-free, #ui .ui-seat-got, .ui-sheet-root .ui-seat-free, .ui-sheet-root .ui-seat-got { color: var(--ok); background: #e8f5ee; border-color: var(--ok); }
 #ui .ui-seat-old, .ui-sheet-root .ui-seat-old { color: var(--muted); }
 #ui .ui-seat-unknown, .ui-sheet-root .ui-seat-unknown { color: var(--muted); }
+#ui .ui-tag-ok, .ui-sheet-root .ui-tag-ok { color: var(--ok); border-color: var(--ok); }
 /* UI rework: shell layout. phone < 720, tablet 720 to 1199, desktop >= 1200 */
 #ui { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 48px minmax(0, 1fr) 56px; grid-template-areas: "disc" "top" "screen" "nav"; }
 #ui .ui-discslot { grid-area: disc; }
@@ -3873,6 +3874,8 @@ body[data-ui="new"] { margin-right: 0 !important; overflow: hidden; }
 #ui .ui-warnbox { background: #fff7e6; color: #5c3d0a; border: 1px solid #f0d9a8; border-radius: var(--r); padding: var(--s2) var(--s3); font-size: var(--fs-meta); }
 #ui .ui-devlink-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 36px; display: flex; align-items: center; }
 #ui .ui-devlink > .ui-btn, .ui-sheet-root .ui-devlink > .ui-btn { align-self: flex-start; }
+#ui .ui-live, .ui-sheet-root .ui-live { margin: var(--s2) 0; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+#ui .ui-live-t p, .ui-sheet-root .ui-live-t p { margin: 2px 0; }
 /* UI rework: Plan */
 #ui .ui-s-plan { max-width: none; }
 #ui .ui-board { display: flex; gap: var(--s3); overflow-x: auto; align-items: flex-start; padding-bottom: var(--s2); }
@@ -6619,7 +6622,9 @@ var qrcode = function() {
     setInterval(()=>{if(!document.hidden&&ready&&status!=='choose')sync('timer');},60000);
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('syDlg')&&status!=='choose')closeDlg();});
   }
-  window.TUMSYNC={link:()=>cfg&&cfg.repo&&cfg.token&&/^https?:$/.test(location.protocol)?connectLink():null,web:()=>/^https?:$/.test(location.protocol),qr:qrSvg,sync,ready:()=>ready,status:()=>status,snapshot,isSynced,meta:()=>meta,cfg:()=>cfg&&Object.assign({},cfg,{token:cfg.token?'***':''})};
+  /* read another file of the data repo with the same token (seat watcher state on branch seats); null if not connected or missing */
+  async function readFile(path,ref){if(!on())return null;try{const r=await gh('GET','/repos/'+cfg.repo+'/contents/'+encPath(path)+'?ref='+encodeURIComponent(ref)+'&t='+Date.now());if(!r.ok)return null;return JSON.parse(b64d(r.j.content));}catch(e){return null;}}
+  window.TUMSYNC={readFile,link:()=>cfg&&cfg.repo&&cfg.token&&/^https?:$/.test(location.protocol)?connectLink():null,web:()=>/^https?:$/.test(location.protocol),qr:qrSvg,sync,ready:()=>ready,status:()=>status,snapshot,isSynced,meta:()=>meta,cfg:()=>cfg&&Object.assign({},cfg,{token:cfg.token?'***':''})};
   try{init();}catch(e){console.error('Sync',e);}
 })();
 </script>
@@ -6822,6 +6827,21 @@ window.TUMHIST={"at":"2026-12-01","m":{"AR30012":{"W":{"terms":["2026W","2025W",
       return { s, level, why, cur: sem[c] === s };
     });
   }
+  /* Seat watcher (private data repo, branch seats, every 20 min): read with the sync token, refreshed every 10 min */
+  let SEATS = null;
+  async function loadSeats() {
+    if (!window.TUMSYNC || !TUMSYNC.readFile) return;
+    const j = await TUMSYNC.readFile('seats.json', 'seats');
+    if (j && (!SEATS || j.checked !== SEATS.checked)) { SEATS = j; notify(); }
+  }
+  setTimeout(loadSeats, 1500); setInterval(() => { if (!document.hidden) loadSeats(); }, 600000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadSeats(); });
+  function seatsOf(c) {
+    if (!SEATS || !SEATS.mods) return null;
+    const L = Object.values(SEATS.mods).filter(v => v.code === c && (v.published || v.planned)).sort((a, b) => (b.planned - a.planned) || a.term.localeCompare(b.term));
+    return L.length ? { checked: SEATS.checked, terms: L.map(v => ({ term: v.term, label: termShort(v.term), planned: !!v.planned, published: !!v.published, groups: v.groups, procs: v.procs,
+      open: !!v.open, openUntil: v.openUntil || '', soon: v.soon || '', free: v.free || 0, conf: v.conf || 0, tot: v.tot || 0 })) } : null;
+  }
   function evRow(c, e, term) {
     const st = evStatus(c, e), wd = e.d ? wdOf(e.d) : 0;
     let room = '', camp = '';
@@ -6852,7 +6872,7 @@ window.TUMHIST={"at":"2026-12-01","m":{"AR30012":{"W":{"terms":["2026W","2025W",
       state: { inPlan, bracket: marked[c] || primaryBracket(c), brackets: m.brackets || [], sem: sem[c] || 0,
         status: done[c] ? 'done' : opt[c] ? 'optional' : 'count', seat: isLimMod(c) && inPlan ? (limGot(c) ? 'got' : 'open') : null,
         easy: !!frei[c], cat, result: inPlan ? RESULT(c, cat) : 'Nicht im Plan.', nogo: isNogo(c), nogoReason: nogo[c] || '' },
-      term, termLabel: termLabel(term), src: LV.src || null, hist: histOf(c), vj: events.some(e => e.vj) || (!!LV.src && LV.src !== term), events, groups: G,
+      term, termLabel: termLabel(term), src: LV.src || null, hist: histOf(c), seats: seatsOf(c), dataAt: (DATA.terms || {}).at || '', vj: events.some(e => e.vj) || (!!LV.src && LV.src !== term), events, groups: G,
       variant: typeof optV0 === 'function' ? optV0(c) : null, variants, lim, exams,
       alt: g ? { codes: [g.cnt, ...g.codes.filter(x => x !== g.cnt)].filter(Boolean), rank: [g.cnt, ...g.codes.filter(x => x !== g.cnt)].indexOf(c), cnt: g.cnt, group: eoList.indexOf(g) } : null,
       fallbacks: typeof optsOf === 'function' ? optsOf(c).slice(1).map(o => o.s) : [], before, after, dep: m.dep ? (typeof depTxt === 'function' ? depTxt(c) : 'eingestellt?') : '', link: m.link || '',
@@ -7758,12 +7778,25 @@ function uiEventsBlock(m) {
   return h('div', { class: 'ui-events' }, histLine, m.vj ? h('p', { class: 'ui-meta' }, h('span', { class: 'ui-tag', text: 'Vorjahr' }), ' ' + m.termLabel + ' noch nicht veröffentlicht, Zeiten aus dem Vorjahr.') : null,
     blocks.length ? blocks : h('p', { class: 'ui-meta', text: 'Keine Termine bekannt.' }));
 }
+/* live seats from the seat watcher (only with device sync, checked every 20 min) */
+function uiLiveSeats(S) {
+  if (!S) return null;
+  const t = S.checked ? uiFmt.date(S.checked.slice(0, 10)) + ' ' + S.checked.slice(11, 16) : '';
+  return h('div', { class: 'ui-live' }, h('p', { class: 'ui-meta' }, h('b', { text: 'Live geprüft ' + t }), ' (Platz-Wächter, alle 20 min)'),
+    S.terms.map(v => h('div', { class: 'ui-live-t' },
+      h('p', null, h('b', { text: v.label + (v.planned ? ' (geplant)' : '') + ': ' }),
+        !v.published ? 'noch keine Kurse in TUMonline' : v.open ? h('span', { class: 'ui-tag ui-tag-ok', text: 'Anmeldung offen bis ' + uiFmt.date(v.openUntil.slice(0, 10)) + ' ' + v.openUntil.slice(11, 16) })
+          : v.soon ? h('span', { class: 'ui-tag ui-tag-warn', text: 'Anmeldung ab ' + uiFmt.date(v.soon.slice(0, 10)) + ' ' + v.soon.slice(11, 16) }) : 'Anmeldung nicht offen',
+        v.published && v.tot ? ' · ' + v.conf + '/' + v.tot + ' belegt' + (v.free ? ', ' + v.free + ' frei' : '') : null),
+      v.groups.length ? h('p', { class: 'ui-meta ui-wrap', text: v.groups.slice(0, 8).map(g => g[0] + ' ' + g[1] + ': ' + g[3] + '/' + g[2] + (g[3] >= g[2] ? ' voll' : '')).join(' · ') }) : null)));
+}
 function uiLimBlock(m) {
   const L = m.lim;
   return h('div', { class: 'ui-lim' },
     h('p', null, uiSeatTag(L.seat), ' ', h('b', { text: L.short })), h('p', { class: 'ui-meta', text: L.reg }),
     L.groups ? h('p', { class: 'ui-meta ui-wrap', text: L.groups }) : null,
-    L.at ? h('p', { class: 'ui-meta', text: 'Stand ' + uiFmt.dateY(L.at) }) : null,
+    L.at ? h('p', { class: 'ui-meta', text: 'Stand ' + uiFmt.dateY(L.at) + ' (nächtliche Aktualisierung)' }) : null,
+    uiLiveSeats(m.seats),
     h('button', { class: 'ui-linkbtn', type: 'button', onclick: e => { const p = e.currentTarget.closest('.ui-panel-body'); if (p) p.scrollTop = 0; } }, 'Status ändern ↑'));
 }
 function uiExamForm(c, x) {
@@ -7841,6 +7874,7 @@ uiScreens.modul = {
           m.lang ? h('span', { class: 'ui-tag', text: m.lang }) : null, m.camp ? h('span', { class: 'ui-tag', text: m.camp }) : null,
           m.neu ? h('span', { class: 'ui-tag', text: 'neu' }) : null, m.eth ? h('span', { class: 'ui-tag', text: 'Ethik' }) : null,
           m.link ? h('a', { class: 'ui-linkbtn', href: m.link, target: '_blank', rel: 'noopener' }, 'TUMonline ↗') : null),
+        m.dataAt ? h('p', { class: 'ui-meta', text: 'Daten aus TUMonline, Stand ' + uiFmt.dateY(m.dataAt) + ' (wird jede Nacht aktualisiert)' }) : null,
         m.dep ? h('p', { class: 'ui-banner', text: 'Angebot: ' + m.dep }) : null),
       uiModulPlanBlock(m),
       uiSec(code, 'termine', 'Termine (' + m.events.length + ')', S.inPlan, uiEventsBlock(m)),
