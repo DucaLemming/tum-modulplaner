@@ -1,11 +1,11 @@
-# Update 2026-12-03
+# Update 2026-12-04
 
 ```
 Baum: 60 Kategorien, 1216 Modulpositionen, 1199 Module
 Semester: veröffentlicht 2025S 2025W 2026S 2026W | Planungssemester 2026W echt, 2027S Vorjahr 2026S, 2027W Vorjahr 2026W, 2028S Vorjahr 2026S
 Module: abgerufen 1195, Fehler 0 (unverändert), Termine aktualisiert 1194, Termine unvollständig (unverändert) 0
 Angebot: möglicherweise eingestellt 291 (vorher 291; davon nicht mehr im Studienplan 4)
-Beschreibungen: neu gefüllt 0, aktualisiert 1 Module (POL60900 (pruef)), weiterhin ohne Beschreibung 46
+Beschreibungen: neu gefüllt 0, aktualisiert 0 Module, weiterhin ohne Beschreibung 46
 Neu: 0
 Neu, aber ohne Daten (Fehler): SZ0369, SZ0368
 Nicht mehr im Studienplan: ED0140 Technikphilosophie; ED160048 Modular Robot Design; SOT82701 EuroTeQ Collider. Enhancing Connections ; SOT86701 EuroTeQ Collider. Enhancing Connections 
