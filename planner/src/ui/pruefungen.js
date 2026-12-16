@@ -2,12 +2,13 @@
 let uiExView = (() => { try { return localStorage.getItem('tum-ui-exview') === 'cal' ? 'cal' : 'list'; } catch (e) { return 'list'; } })(), uiExWeek = {}, uiExDay = {};
 function uiExOpen(code) { uiModulOpen[code + '|pruefung'] = true; uiOpenModule(code); }
 function uiExTags(r) {
-  return [r.est ? h('span', { class: 'ui-tag', text: 'geschätzt' }) : null, r.retake ? h('span', { class: 'ui-tag ui-tag-retake', text: '↻ Wiederholung' }) : null,
+  return [r.own ? h('span', { class: 'ui-tag ui-tag-own', text: '＋ eigener Termin' }) : r.changed ? h('span', { class: 'ui-tag ui-tag-own', text: '✎ von dir geändert' }) : null,
+    r.est ? h('span', { class: 'ui-tag', text: 'geschätzt' }) : null, r.retake ? h('span', { class: 'ui-tag ui-tag-retake', text: '↻ Wiederholung' }) : null,
     r.clash ? h('span', { class: 'ui-tag ui-tag-bad', text: '⚡ Überschneidung' }) : null, r.sameDay ? h('span', { class: 'ui-tag', text: 'gleicher Tag' }) : null,
     r.optional ? h('span', { class: 'ui-tag', text: 'optional' }) : null];
 }
 function uiExRow(r) {
-  return h('button', { class: 'ui-exl-row' + (r.clash ? ' ui-exl-clash' : '') + (r.retake ? ' ui-exl-re' : ''), type: 'button', 'data-code': r.code, 'data-date': r.date, onclick: () => uiExOpen(r.code) },
+  return h('button', { class: 'ui-exl-row' + (r.clash ? ' ui-exl-clash' : '') + (r.retake ? ' ui-exl-re' : '') + (r.own || r.changed ? ' ui-exl-own' : ''), type: 'button', 'data-code': r.code, 'data-date': r.date, onclick: () => uiExOpen(r.code) },
     h('span', { class: 'ui-exl-d' }, h('b', { text: uiFmt.wd(r.wd) + ' ' + uiFmt.date(r.date) }), h('span', { class: 'ui-meta', text: r.v ? r.v + (r.b ? '–' + r.b : '') : 'Zeit offen' })),
     h('span', { class: 'ui-exl-m' }, h('span', { class: 'ui-meta', title: (r.rooms || []).join('\n') || null, text: r.code + (r.room ? ' · ' + r.room : '') }), h('span', { class: 'ui-exl-n', text: r.name }), h('span', { class: 'ui-row ui-exl-tags' }, uiExTags(r))));
 }
@@ -28,8 +29,8 @@ uiScreens.pruefungen = {
         const iso = (() => { const d = new Date(cur.from + 'T12:00:00'); d.setDate(d.getDate() + wd - 1); return d.toISOString().slice(0, 10); })();
         return { wd, clash: cur.rows.some(r => r.wd === wd && r.clash), title: h('b', { text: uiFmt.wd(wd) + ' ' + uiFmt.date(iso) }),
           items: cur.rows.filter(r => r.wd === wd).map(r => { const a = r.v ? +r.v.slice(0, 2) * 60 + +r.v.slice(3, 5) : 8 * 60, b = r.b ? +r.b.slice(0, 2) * 60 + +r.b.slice(3, 5) : a + 90;
-            return { a, b, node: h('button', { class: 'ui-ev' + (r.clash ? ' ui-ev-clash' : '') + (r.est ? ' ui-ev-faint' : '') + (r.retake ? ' ui-ev-retake' : ''), type: 'button', 'data-tip': [r.retake ? 'Wiederholungsprüfung' : '', r.est ? 'Termin geschätzt' : '', r.clash ? 'Überschneidung' : ''].filter(Boolean).join(' · ') || null, style: { '--fill': PL.color((PL.module(r.code) || { state: {} }).state.bracket) }, onclick: () => uiExOpen(r.code) },
-              h('b', { class: 'ui-ev-l1', text: (r.retake ? '↻ Wdh. ' : '') + r.code }), h('span', { class: 'ui-ev-l2', text: r.name }), h('span', { class: 'ui-ev-l3', text: (r.v || '') + (r.b ? '–' + r.b : '') + (r.room ? ' · ' + r.room : '') })) }; }) };
+            return { a, b, node: h('button', { class: 'ui-ev' + (r.own || r.changed ? ' ui-ev-own' : '') + (r.clash ? ' ui-ev-clash' : '') + (r.est ? ' ui-ev-faint' : '') + (r.retake ? ' ui-ev-retake' : ''), type: 'button', 'data-tip': [r.own ? 'Eigener Termin' : r.changed ? 'Von dir geändert' : '', r.retake ? 'Wiederholungsprüfung' : '', r.est ? 'Termin geschätzt' : '', r.clash ? 'Überschneidung' : ''].filter(Boolean).join(' · ') || null, style: { '--fill': PL.color((PL.module(r.code) || { state: {} }).state.bracket) }, onclick: () => uiExOpen(r.code) },
+              h('b', { class: 'ui-ev-l1', text: (r.own ? '＋ ' : r.changed ? '✎ ' : '') + (r.retake ? '↻ Wdh. ' : '') + r.code }), h('span', { class: 'ui-ev-l2', text: r.name }), h('span', { class: 'ui-ev-l3', text: (r.v || '') + (r.b ? '–' + r.b : '') + (r.room ? ' · ' + r.room : '') })) }; }) };
       });
       if (!wide) {
         const withEx = days.filter(d => d.items.length), cd = days.find(d => d.wd === uiExDay[s]) || withEx[0] || days[0];

@@ -19,3 +19,6 @@
 #ui .ui-ev.ui-ev-retake { background: repeating-linear-gradient(135deg, #fdf0d5 0 6px, #fff 6px 10px); border-color: var(--warn); border-style: dashed; }
 #ui .ui-wk-days > .ui-dayhas { font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 #ui .ui-s-pruefungen .ui-wk-grid { touch-action: pan-y; }
+#ui .ui-tag.ui-tag-own { background: #e8f0fe; color: #1a4fa0; border-color: #b9cdf5; font-weight: 600; }
+#ui .ui-exl-row.ui-exl-own { box-shadow: inset 3px 0 0 #1a4fa0; }
+#ui .ui-ev.ui-ev-own { box-shadow: inset 0 0 0 2px #1a4fa0; }

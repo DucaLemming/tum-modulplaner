@@ -387,7 +387,7 @@
       const iso = isoOf(o.n), wd = new Date(o.n * 864e5).getUTCDay(), mon = o.n - ((wd + 6) % 7), kw = isoWeek(mon);
       let w = weeks.find(x => x.kw === kw); if (!w) { w = { kw, from: isoOf(mon), rows: [] }; weeks.push(w); }
       const rooms = o.est ? [] : ((o.x && o.x.o) || []).slice(), room = roomSum(rooms);
-      w.rows.push({ code: o.c, name: M[o.c].name, date: iso, wd, v: o.x.v || '', b: o.x.b || '', room, rooms, est: !!o.est, retake: !!(o.x && o.x.re), clash: !!o.cf, sameDay: !!o.sd, optional: !!opt[o.c] });
+      w.rows.push({ code: o.c, name: M[o.c].name, date: iso, wd, v: o.x.v || '', b: o.x.b || '', room, rooms, own: !!(o.x && o.x._own), changed: !!(o.x && o.x._o), est: !!o.est, retake: !!(o.x && o.x.re), clash: !!o.cf, sameDay: !!o.sd, optional: !!opt[o.c] });
     });
     return { s, term: R.tm, label: termLabel(R.tm), weeks, undated: R.open.map(o => ({ code: o.c, name: M[o.c].name, known: o.why })) };
   });
