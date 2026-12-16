@@ -1,0 +1,22 @@
+name: Probe exam endpoints (one-off)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/probe.yml", "scripts/probe_exams.py"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/probe_exams.py
+      - name: Save result on branch probe
+        if: always()
+        run: |
+          [ -f probe.json ] || exit 0
+          d=$(mktemp -d); cp probe.json "$d/"; cd "$d"; git init -q -b probe; git add probe.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m probe
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:probe
