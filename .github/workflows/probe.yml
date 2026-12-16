@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python scripts/probe_exams.py
       - name: Save result on branch probe
         if: always()
