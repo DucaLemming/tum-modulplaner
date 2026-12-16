@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/probe.yml", "scripts/probe_exams.py"]
+    paths: [".github/workflows/probe.yml"]
 permissions:
   contents: write
 jobs:
@@ -12,8 +12,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python scripts/probe_exams.py
+      - run: python scripts/exam_scrape.py --out probe.json
       - name: Save result on branch probe
         if: always()
         run: |
