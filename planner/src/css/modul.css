@@ -91,3 +91,6 @@
 #ui .ui-devlink > .ui-btn, .ui-sheet-root .ui-devlink > .ui-btn { align-self: flex-start; }
 #ui .ui-live, .ui-sheet-root .ui-live { margin: var(--s2) 0; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
 #ui .ui-live-t p, .ui-sheet-root .ui-live-t p { margin: 2px 0; }
+
+#ui .ui-rooms ul { margin: 2px 0 4px; padding-left: 16px; }
+#ui .ui-rooms li { white-space: normal; overflow-wrap: anywhere; }

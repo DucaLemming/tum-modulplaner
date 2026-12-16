@@ -78,6 +78,23 @@ jobs:
           git pull -q --rebase origin main
           git push
 
+      - name: Exam dates (rooms, registration)
+        # One bulk list (about 11 GET requests, no login) with all exams of TUMonline. Replaces `ex` of the modules that
+        # have dated exams there; the others keep their data. Own changes (exo) stay in the browser, not in the file.
+        if: always()
+        continue-on-error: true
+        run: |
+          git pull -q --rebase origin main
+          python scripts/exam_scrape.py --min-sem 2026W
+          python scripts/exam_apply.py planner/TUM_Modulplaner.html | tee exam_report.txt
+          git add data/exams.json planner/TUM_Modulplaner.html
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Exam dates $(date -u +%Y-%m-%d)"
+          git pull -q --rebase origin main
+          git push
+
       - name: Keep the raw data for 30 days
         if: always()
         uses: actions/upload-artifact@v4

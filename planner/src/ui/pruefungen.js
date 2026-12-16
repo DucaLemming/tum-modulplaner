@@ -9,7 +9,7 @@ function uiExTags(r) {
 function uiExRow(r) {
   return h('button', { class: 'ui-exl-row' + (r.clash ? ' ui-exl-clash' : '') + (r.retake ? ' ui-exl-re' : ''), type: 'button', 'data-code': r.code, 'data-date': r.date, onclick: () => uiExOpen(r.code) },
     h('span', { class: 'ui-exl-d' }, h('b', { text: uiFmt.wd(r.wd) + ' ' + uiFmt.date(r.date) }), h('span', { class: 'ui-meta', text: r.v ? r.v + (r.b ? '–' + r.b : '') : 'Zeit offen' })),
-    h('span', { class: 'ui-exl-m' }, h('span', { class: 'ui-meta', text: r.code + (r.room ? ' · ' + r.room : '') }), h('span', { class: 'ui-exl-n', text: r.name }), h('span', { class: 'ui-row ui-exl-tags' }, uiExTags(r))));
+    h('span', { class: 'ui-exl-m' }, h('span', { class: 'ui-meta', title: (r.rooms || []).join('\n') || null, text: r.code + (r.room ? ' · ' + r.room : '') }), h('span', { class: 'ui-exl-n', text: r.name }), h('span', { class: 'ui-row ui-exl-tags' }, uiExTags(r))));
 }
 uiScreens.pruefungen = {
   render(c, rt) {

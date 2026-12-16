@@ -14,6 +14,8 @@
     try { return f(); } finally { keep.forEach(([c, b, s, o]) => { marked[c] = b; if (s != null) sem[c] = s; if (o != null) opt[c] = o; }); }
   }
   const K = f => function () { const a = arguments; return known(() => f.apply(null, a)); };
+  /* Exams can have many rooms (up to 8 in the data): lists show one room as is and several as "N Räume"; the module panel lists them all. */
+  const roomSum = o => !o || !o.length ? '' : o.length === 1 ? String(o[0]) : o.length + ' Räume';
   const planCodes = () => Object.keys(marked).filter(c => M[c]);
   const label = b => (BR[b] && BR[b].label) || (b === 'extern' ? 'Extern' : b === 'zusatz' ? 'Zusatzmodule' : b);
   const color = b => (typeof bColor === 'function' ? bColor(b) : (BR[b] && BR[b].color)) || '#9aa5b1';
@@ -230,7 +232,7 @@
     const before = (m.prereqs || []).filter(x => M[x]);
     const after = Object.keys(M).filter(x => (M[x].prereqs || []).includes(c));
     let exams = [];
-    try { exams = (m.ex || []).map(x => ({ d: x.d || '', v: x.v || '', b: x.b || '', room: (x.o && x.o.length ? (typeof ort === 'function' ? ort(x.o) : x.o.join(', ')) : ''), retake: !!x.re, retakeGuess: !!x.reD, own: !!x._own, changed: !!x._o, key: x._k || '', name: x.n || '',
+    try { exams = (m.ex || []).map(x => ({ d: x.d || '', v: x.v || '', b: x.b || '', room: roomSum(x.o), rooms: (x.o || []).slice(), roomOwn: (x._own || x._o) && x.o && x.o.length === 1 ? x.o[0] : '', retake: !!x.re, retakeGuess: !!x.reD, own: !!x._own, changed: !!x._o, key: x._k || '', name: x.n || '',
       reg: x.a || '', orig: x._o ? { d: x._o.d || '', v: x._o.v || '', b: x._o.b || '' } : null })); } catch (e) {}
     const VK = varKinds(list), variants = Object.keys(VK).map(t => ({ t, options: [...new Set(Object.values(VK[t]))], chosen: (varSel[c] && varSel[c][t]) || '' }));
     return { code: c, name: m.name, ects: m.ects, m,
@@ -384,8 +386,8 @@
     R.out.forEach(o => {
       const iso = isoOf(o.n), wd = new Date(o.n * 864e5).getUTCDay(), mon = o.n - ((wd + 6) % 7), kw = isoWeek(mon);
       let w = weeks.find(x => x.kw === kw); if (!w) { w = { kw, from: isoOf(mon), rows: [] }; weeks.push(w); }
-      let room = ''; try { room = o.est ? '' : (o.x.o && o.x.o.length ? ort(o.x.o) : ''); } catch (e) {}
-      w.rows.push({ code: o.c, name: M[o.c].name, date: iso, wd, v: o.x.v || '', b: o.x.b || '', room, est: !!o.est, retake: !!(o.x && o.x.re), clash: !!o.cf, sameDay: !!o.sd, optional: !!opt[o.c] });
+      const rooms = o.est ? [] : ((o.x && o.x.o) || []).slice(), room = roomSum(rooms);
+      w.rows.push({ code: o.c, name: M[o.c].name, date: iso, wd, v: o.x.v || '', b: o.x.b || '', room, rooms, est: !!o.est, retake: !!(o.x && o.x.re), clash: !!o.cf, sameDay: !!o.sd, optional: !!opt[o.c] });
     });
     return { s, term: R.tm, label: termLabel(R.tm), weeks, undated: R.open.map(o => ({ code: o.c, name: M[o.c].name, known: o.why })) };
   });

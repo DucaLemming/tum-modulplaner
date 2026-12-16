@@ -92,7 +92,7 @@ function uiLimBlock(m) {
 function uiExamForm(c, x) {
   const v = x || {}, f = h('div', { class: 'ui-exform' });
   const d = h('input', { type: 'date', value: (v.d || '').slice(0, 10), 'aria-label': 'Datum' }), a = h('input', { type: 'time', value: v.v || '', 'aria-label': 'Beginn' }),
-    b = h('input', { type: 'time', value: v.b || '', 'aria-label': 'Ende' }), r = h('input', { type: 'text', value: '', placeholder: 'Raum / Ort', 'aria-label': 'Raum' }),
+    b = h('input', { type: 'time', value: v.b || '', 'aria-label': 'Ende' }), r = h('input', { type: 'text', value: v.roomOwn || '', placeholder: v.rooms && v.rooms.length > 1 ? 'Raum leer lassen: ' + v.rooms.length + ' Räume von TUMonline' : 'Raum / Ort', 'aria-label': 'Raum' }),
     re = h('input', { type: 'checkbox', checked: !!(x && x.retake) }), err = h('p', { class: 'ui-err' });
   f.append(h('div', { class: 'ui-row' }, d, a, '–', b), r, x ? null : h('label', { class: 'ui-row' }, re, 'Wiederholung'), err,
     h('div', { class: 'ui-actions' }, h('button', { class: 'ui-btn ui-btn-primary', type: 'button', onclick: () => {
@@ -104,7 +104,10 @@ function uiExamBlock(m) {
   return h('div', { class: 'ui-exams' }, m.exams.length ? m.exams.map(x => h('div', { class: 'ui-exrow' },
     h('div', { class: 'ui-exrow-m' }, h('b', { text: x.d ? uiFmt.dateY(x.d) : 'ohne Datum' }), ' ' + (x.v || '') + (x.b ? '–' + x.b : ''),
       x.retake ? h('span', { class: 'ui-tag', text: 'Wiederholung' }) : null, x.own ? h('span', { class: 'ui-tag', text: 'eigener Termin' }) : x.changed ? h('span', { class: 'ui-tag', text: 'geändert' }) : null,
-      h('div', { class: 'ui-meta', text: [x.room, x.reg ? 'Anmeldung ' + x.reg : ''].filter(Boolean).join(' · ') })),
+      x.rooms && x.rooms.length > 1
+        ? h('div', { class: 'ui-rooms' }, h('span', { class: 'ui-meta', text: x.rooms.length + ' Räume' }), h('ul', {}, x.rooms.map(n => h('li', { class: 'ui-meta', text: n }))))
+        : null,
+      h('div', { class: 'ui-meta', text: [x.rooms && x.rooms.length > 1 ? '' : x.room, x.reg ? 'Anmeldung ' + x.reg : ''].filter(Boolean).join(' · ') })),
     h('div', { class: 'ui-exrow-a' },
       h('button', { class: 'ui-btn', type: 'button', onclick: () => uiExamForm(c, x) }, '✎'),
       h('button', { class: 'ui-btn' + (x.retake ? ' ui-btn-on' : ''), type: 'button', 'aria-pressed': String(x.retake), onclick: () => PL.examRetake(c, x.key, !x.retake) }, 'Wiederholung'),
