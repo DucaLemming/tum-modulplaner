@@ -48,6 +48,13 @@ def main():
             m = pg.locator('#ui .ui-exl-row[data-code="MW0007"] .ui-meta[title]').first
             check("5 Räume" in m.inner_text() and m.get_attribute("title").count("\n") == 4, "list row shows 'MW0007 · 5 Räume', tooltip lists all 5")
             check(no_hscroll(pg), "no horizontal scroll in the list")
+            # own exam equal to an official one is dropped; a different own exam stays
+            pg.evaluate("""() => { exo['MW0850'] = { '+1': { d: '2027-03-25', v: '11:00', b: '12:30', re: false }, '+2': { d: '2027-03-26', v: '09:00', re: false } };
+              exoApply1('MW0850'); }""")
+            before = pg.evaluate("PL.module('MW0850').exams.length")
+            n = pg.evaluate("PL.tidyExams()")
+            after = pg.evaluate("PL.module('MW0850').exams.map(x => x.d + ' ' + x.v)")
+            check(before == 3 and n == 1 and len(after) == 2 and "2027-03-26 09:00" in after, f"duplicate own exam removed, other own exam kept ({before} -> {after})")
             check(not pg.errs, "no page errors " + "; ".join(pg.errs[:3]))
             pg.context.close()
         br.close()

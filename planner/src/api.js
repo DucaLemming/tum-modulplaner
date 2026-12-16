@@ -475,6 +475,13 @@
     if (x._own) { const o = Object.assign({}, old, { d, v }); if (t) o.b = t; else delete o.b; if (r) o.room = r; else delete o.room; exoSet(c, k, o); return ''; }
     const o = {}; if (d !== O.d) o.d = d; if (v !== O.v) o.v = v; if (t && t !== (O.b || '')) o.b = t; if (r) o.room = r; if (old.re != null) o.re = old.re; exoSet(c, k, o); return '';
   });
+  /* Own exams ("+n") that TUMonline now lists as well (same date and start) are redundant: drop them, so no exam shows twice. */
+  const tidyExams = () => { let n = 0;
+    Object.keys(exo).forEach(c => { const L0 = M[c] && (M[c]._ex0 || M[c].ex) || [];
+      Object.keys(exo[c] || {}).filter(k => k[0] === '+').forEach(k => { const o = exo[c][k];
+        if (L0.some(x => x.d === o.d && x.v === o.v)) { delete exo[c][k]; n++; } }); });
+    if (n) { saveExo(); Object.keys(exo).forEach(c => { if (M[c]) exoApply1(c); }); notify(); }
+    return n; };
   const examReset = act((c, k) => { const x = exOf(c, k); if (!x) return; const o = (exo[c] || {})[k] || {}; exoSet(c, k, x._own ? null : (o.re != null ? { re: o.re } : null)); });
   function importPreview(text) {
     const R = parsePlanText(text), cs = Object.keys(R.marked).filter(c => M[c]), perSem = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -497,7 +504,7 @@
     totals, brackets, rules, issues, checks, modules, search, filters, module, semesters, week, exams, settings, exportText, offer,
     setInPlan, setBracket, setSemester, setStatus, setSeat, setEasy, setAttendance, setGroup, setVariant, toggleMandatory, toggleMandatoryDate,
     toggleCancelled, setOverride, linkAlternative, unlinkAlternative, rankAlternative, decide, setFallbacks, hideIssue, ackUpdateNotes, setCheck,
-    addBlock, editBlock, removeBlock, examRetake, examSave, examReset, setTravel, setWorkGoal, setStart, exclude, setExam, importPreview, importApply, addExtra,
+    addBlock, editBlock, removeBlock, examRetake, examSave, examReset, tidyExams, setTravel, setWorkGoal, setStart, exclude, setExam, importPreview, importApply, addExtra,
     openExtra: () => { try { openExtra(); } catch (e) { console.error(e); } },
     seatInfo: K(seatInfo),
     syncLink: () => { try { return window.TUMSYNC && TUMSYNC.link ? TUMSYNC.link() : null; } catch (e) { return null; } },

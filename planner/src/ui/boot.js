@@ -21,6 +21,7 @@ function uiBoot() {
   uiSheetRoot();
   try { localStorage.removeItem(UI_MODE_KEY); } catch (e) {}
   b.dataset.ui = 'new';
+  try { if (window.PL && PL.tidyExams) PL.tidyExams(); } catch (e) { console.error('tidyExams', e); }
   if (typeof uiShellInit === 'function') {
     try { uiShellInit(ui); } catch (e) { console.error('UI', e); }
   }
