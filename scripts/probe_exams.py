@@ -11,25 +11,24 @@ def get(u):
         return e.code, e.read().decode("utf-8", "replace")[:300]
 out = {}
 mid = 1620864
-for yid in (1623, 1624, 1622):
+for yid in (1623,):
     st, b = get(R + f"slc.cm.reg/student/modules/detail/light/{mid}/study-year/{yid}")
     out[f"year{yid}"] = [st, len(b)]
     if st != 200: continue
     j = json.loads(b)
     found = []
+    keys = set()
     def walk(o, path=""):
         if isinstance(o, dict):
             for k, v in o.items():
-                p = path + "/" + k
-                if "xam" in k or "rüf" in k:
-                    found.append([p, json.dumps(v, ensure_ascii=False)[:2500]])
-                else:
-                    walk(v, p)
+                keys.add(k); walk(v, path + "/" + k)
         elif isinstance(o, list):
-            for i, v in enumerate(o[:40]): walk(v, f"{path}[{i}]")
+            for i, v in enumerate(o[:60]): walk(v, f"{path}[{i}]")
+        elif isinstance(o, str) and any(w in o for w in ("rüfung", "Klausur", "xam", "Termin", "Raum")):
+            found.append([path, o[:400]])
     walk(j)
-    out[f"year{yid}_found"] = found[:25]
-    out[f"year{yid}_links"] = [l.get("href") for l in j.get("link", [])][:30] if isinstance(j, dict) else []
-    if yid == 1623: out["raw_head"] = b[:3000]
+    out[f"year{yid}_found"] = found[:40]
+    out[f"year{yid}_keys"] = sorted(keys)
+    
 json.dump(out, open("probe.json", "w"), ensure_ascii=False, indent=1)
 print("done")
