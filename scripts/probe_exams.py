@@ -27,9 +27,6 @@ for s in srcs:
     for m in re.findall(r"slc\.[a-z]+\.[a-z]+[A-Za-z0-9/._{}$:-]*", js):
         if re.search(r"ex|xm|pr[uü]f", m, re.I) and m not in seen:
             seen.add(m); out["endpoints"].append(m)
-    # lazy chunks referenced by name
-    for ch in set(re.findall(r'"([0-9a-z._-]+\.(?:chunk\.)?js)"', js))[:0]:
-        pass
 
 R = B + "ee/rest/"
 MOD = R + "slc.cm.reg/student/modules/detail/"
