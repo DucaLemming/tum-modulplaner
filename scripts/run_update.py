@@ -81,6 +81,11 @@ def main():
                 last = st
             if phase in ("done", "abort"):
                 break
+            # TUMonline refuses us from the very first request: stop early instead of waiting 75 min
+            m = re.search(r"Module (\d+)/\S+ \(neu (\d+), Fehler (\d+)\)", st or "")
+            if m and time.time() - t0 > 600 and int(m.group(1)) >= 100 and int(m.group(3)) == int(m.group(1)):
+                log("ABBRUCH: seit 10 min nur Fehler, TUMonline weist den Runner ab")
+                break
         else:
             log(f"ABBRUCH: nach {MAX_MIN} min nicht fertig")
 
