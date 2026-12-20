@@ -85,7 +85,7 @@ function uiLimBlock(m) {
   return h('div', { class: 'ui-lim' },
     h('p', null, uiSeatTag(L.seat), ' ', h('b', { text: L.short })), h('p', { class: 'ui-meta', text: L.reg }),
     L.groups ? h('p', { class: 'ui-meta ui-wrap', text: L.groups }) : null,
-    L.at ? h('p', { class: 'ui-meta', text: 'Stand ' + uiFmt.dateY(L.at) + '' }) : null,
+    L.at ? h('p', { class: 'ui-meta', text: 'Stand ' + uiFmt.dateY(L.at) + ' (nächtliche Aktualisierung)' }) : null,
     uiLiveSeats(m.seats),
     h('button', { class: 'ui-linkbtn', type: 'button', onclick: e => { const p = e.currentTarget.closest('.ui-panel-body'); if (p) p.scrollTop = 0; } }, 'Status ändern ↑'));
 }
@@ -167,7 +167,7 @@ uiScreens.modul = {
           m.lang ? h('span', { class: 'ui-tag', text: m.lang }) : null, m.camp ? h('span', { class: 'ui-tag', text: m.camp }) : null,
           m.neu ? h('span', { class: 'ui-tag', text: 'neu' }) : null, m.eth ? h('span', { class: 'ui-tag', text: 'Ethik' }) : null,
           m.link ? h('a', { class: 'ui-linkbtn', href: m.link, target: '_blank', rel: 'noopener' }, 'TUMonline ↗') : null),
-        m.dataAt ? h('p', { class: 'ui-meta', text: 'Daten aus TUMonline, Stand ' + uiFmt.dateY(m.dataAt) + '' }) : null,
+        m.dataAt ? h('p', { class: 'ui-meta', text: 'Daten aus TUMonline, Stand ' + uiFmt.dateY(m.dataAt) + ' (wird jede Nacht aktualisiert)' }) : null,
         m.dep ? h('p', { class: 'ui-banner', text: 'Angebot: ' + m.dep }) : null),
       uiModulPlanBlock(m),
       uiSec(code, 'termine', 'Termine (' + m.events.length + ')', S.inPlan, uiEventsBlock(m)),
