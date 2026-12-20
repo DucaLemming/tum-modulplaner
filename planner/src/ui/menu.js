@@ -39,7 +39,7 @@ uiScreens.einstellungen = {
       h('div', { class: 'ui-row' }, h('button', { class: 'ui-btn ui-set-export', type: 'button', onclick: () => uiExport() }, 'Plan exportieren'),
         h('button', { class: 'ui-btn ui-set-import', type: 'button', onclick: () => uiImportPick() }, 'Plan importieren')),
       h('h3', { class: 'ui-h3', text: 'Moduldaten' }),
-      h('p', { class: 'ui-meta', text: (d ? 'Stand: ' + uiFmt.dateY(d) + '. ' : '') + 'Werden jede Nacht automatisch aus TUMonline aktualisiert.' }),
+      h('p', { class: 'ui-meta', text: (d ? 'Stand: ' + uiFmt.dateY(d) + '. ' : '') + 'Die automatische Aktualisierung ist pausiert. Hier startest du sie von Hand (Skript kopieren, in TUMonline ausführen).' }),
       h('div', { class: 'ui-row' }, h('button', { class: 'ui-btn ui-set-update', type: 'button', onclick: () => PL.openUpdate() }, 'Moduldaten aktualisieren')),
       h('h3', { class: 'ui-h3', text: 'Startsemester' }),
       h('div', { class: 'ui-row' }, h('select', { 'aria-label': 'Startsemester', onchange: e => { PL.setStart(e.target.value, null); draw(); } },
